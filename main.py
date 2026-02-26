@@ -9,7 +9,7 @@ from field import Field
 from vtk_export import export_data
 
 # define domain
-domain = Grid(24, 12, 24, 0.005) # domain size is 12cm x 6cm x 12cm
+domain = Grid(50, 25, 50, 0.005) # domain size is 25cm x 12.5cm x 25cm
 fields = Field(domain)
 
 # define global parameters
@@ -25,7 +25,7 @@ c_max = 1/np.sqrt(eps0*mu0)
 print(c_max)
 
 #end-time of simulation in seconds - 10ns
-tend = 0.00000001
+tend = 4001*5e-12
 
 #time-step size
 dt = 5e-12
@@ -83,7 +83,7 @@ def update_Ex(fields):
             for k in range(1, fields.nz):
                 # NOTE: Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative y- and z-dir!
-                E_x_new = fields.Ex[i, j, k] + (dt/(mu0*eps0))*((fields.By[i, j, k] - fields.By[i, j, k-1])/fields.dz - (fields.Bz[i, j, k] - fields.Bz[i, j-1, k])/fields.dy)# - (dt/eps0)*J_x[i, j, k]
+                E_x_new = fields.Ex[i, j, k] + (dt/(mu0*eps0))*((fields.By[i, j, k] - fields.By[i, j, k-1])/fields.dz - (fields.Bz[i, j, k] - fields.Bz[i, j-1, k])/fields.dy) - (dt/eps0)*fields.Jx[i, j, k]
 
                 fields.Ex[i, j, k] = E_x_new
 		
@@ -93,7 +93,7 @@ def update_Ey(fields):
             for k in range(1, fields.nz):
                 # NOTE: Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative x- and z-dir!
-                E_y_new = fields.Ey[i, j, k] + (dt/(mu0*eps0))*((fields.Bz[i, j, k] - fields.Bz[i-1, j, k])/fields.dx - (fields.Bx[i, j, k] - fields.Bx[i, j, k-1])/fields.dz)# - (dt/eps0)*J_y[i, j, k]
+                E_y_new = fields.Ey[i, j, k] + (dt/(mu0*eps0))*((fields.Bz[i, j, k] - fields.Bz[i-1, j, k])/fields.dx - (fields.Bx[i, j, k] - fields.Bx[i, j, k-1])/fields.dz) - (dt/eps0)*fields.Jy[i, j, k]
                 
                 fields.Ey[i, j, k] = E_y_new
 		
@@ -103,7 +103,7 @@ def update_Ez(fields):
             for k in range(fields.nz):
                 # NOTE: Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative x- and y-dir!
-                E_z_new = fields.Ez[i, j, k] + (dt/(mu0*eps0))*((fields.Bx[i, j, k] - fields.Bx[i, j-1, k])/fields.dy - (fields.By[i, j, k] - fields.By[i-1, j, k])/fields.dx)# - (dt/eps0)*J_z[i, j, k]
+                E_z_new = fields.Ez[i, j, k] + (dt/(mu0*eps0))*((fields.Bx[i, j, k] - fields.Bx[i, j-1, k])/fields.dy - (fields.By[i, j, k] - fields.By[i-1, j, k])/fields.dx) - (dt/eps0)*fields.Jz[i, j, k]
                 
                 fields.Ez[i, j, k] = E_z_new
 
@@ -209,11 +209,17 @@ for t in range(tsteps):
 
     print("Simulating timestep", t)
 
-    # Ey-source in the middle of the domain; f=1.0GHz
-    fields.Ey[10, 10, 10] = 1.0*np.sin(2*np.pi*1000000000*dt*t)
-    fields.Ey[11, 10, 10] = 1.0*np.sin(2*np.pi*1000000000*dt*t)
-    fields.Ey[10, 10, 11] = 1.0*np.sin(2*np.pi*1000000000*dt*t)
-    fields.Ey[11, 10, 11] = 1.0*np.sin(2*np.pi*1000000000*dt*t)
+    # Ey-source in the middle of the domain; f=2.3984GHz -> resonant modes for chosen domain size
+    fields.Ey[12, 12, 12] = 1.0*np.sin(2*np.pi*2398400000*dt*t)
+    fields.Ey[13, 12, 12] = 1.0*np.sin(2*np.pi*2398400000*dt*t)
+    fields.Ey[12, 12, 13] = 1.0*np.sin(2*np.pi*2398400000*dt*t)
+    fields.Ey[13, 12, 13] = 1.0*np.sin(2*np.pi*2398400000*dt*t)
+
+    # Jy-source calculated to present roughly 377 ohm into vacuum of cavity
+    fields.Jy[12, 12, 12] = (1.0/(377.0))*np.sin(2*np.pi*2398400000*dt*t)
+    fields.Jy[13, 12, 12] = (1.0/(377.0))*np.sin(2*np.pi*2398400000*dt*t)
+    fields.Jy[12, 12, 13] = (1.0/(377.0))*np.sin(2*np.pi*2398400000*dt*t)
+    fields.Jy[13, 12, 13] = (1.0/(377.0))*np.sin(2*np.pi*2398400000*dt*t)
 
     update_Ex(fields)
     update_Ey(fields)
