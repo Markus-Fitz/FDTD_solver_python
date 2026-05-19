@@ -20,15 +20,15 @@ class Field:
 
         # electric fields; located on cube edges
         # Ex oriented in x+ direction -> one more value than cell count in y- and z-direction
-        self.Ex = np.zeros((nx, ny + 1, nz + 1))
+        self.Ex, self.Jx = np.zeros((nx, ny+1, nz+1)), np.zeros((nx, ny+1, nz+1))
         # Ex export field for colocated visualization
         self.Ex_exp = np.zeros((nx, ny, nz))
         # Ey oriented in y+ direction -> one more value than cell count in x- and z-direction
-        self.Ey = np.zeros((nx + 1, ny, nz + 1))
+        self.Ey, self.Jy = np.zeros((nx+1, ny, nz+1)), np.zeros((nx+1, ny, nz+1))
         # Ey export field for colocated visualization
         self.Ey_exp = np.zeros((nx, ny, nz))
         # Ez oriented in z+ direction -> one more value than cell count in x- and y-direction
-        self.Ez = np.zeros((nx + 1, ny + 1, nz))
+        self.Ez, self.Jz = np.zeros((nx+1, ny+1, nz)), np.zeros((nx+1, ny+1, nz))
         # Ez export field for colocated visualization
         self.Ez_exp = np.zeros((nx, ny, nz))
 
