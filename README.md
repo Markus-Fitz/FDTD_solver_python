@@ -108,51 +108,51 @@ $$
 , can be rewritten as the three equations
 
 $$
-\frac{E_y^{i, j, k+\frac{1}{2}} - E_y^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i, j+\frac{1}{2}, k} - E_z^{i, j-\frac{1}{2}, k}}{\Delta y} = - \frac{B_x^{i, j, k}(t_{n+1}) - B_x^{i, j, k}(t_n)}{\Delta t}
+\frac{E_z^{i, j+\frac{1}{2}, k} - E_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i, j, k+\frac{1}{2}} - E_y^{i, j, k-\frac{1}{2}}}{\Delta z} = - \frac{B_x^{i, j, k}(t_{n+1}) - B_x^{i, j, k}(t_n)}{\Delta t}
 $$
 $$
-\frac{E_z^{i+\frac{1}{2}, j, k} - E_z^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{E_x^{i, j, k+\frac{1}{2}} - E_x^{i, j, k-\frac{1}{2}}}{\Delta z} = - \frac{B_y^{i, j, k}(t_{n+1}) - B_y^{i, j, k}(t_n)}{\Delta t}
+\frac{E_x^{i, j, k+\frac{1}{2}} - E_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j, k} - E_z^{i-\frac{1}{2}, j, k}}{\Delta x} = - \frac{B_y^{i, j, k}(t_{n+1}) - B_y^{i, j, k}(t_n)}{\Delta t}
 $$
 $$
-\frac{E_x^{i, j+\frac{1}{2}, k} - E_x^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i+\frac{1}{2}, j, k} - E_y^{i-\frac{1}{2}, j, k}}{\Delta x} = - \frac{B_z^{i, j, k}(t_{n+1}) - B_z^{i, j, k}(t_n)}{\Delta t}
+\frac{E_y^{i+\frac{1}{2}, j, k} - E_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k} - E_x^{i, j-\frac{1}{2}, k}}{\Delta y} = - \frac{B_z^{i, j, k}(t_{n+1}) - B_z^{i, j, k}(t_n)}{\Delta t}
 $$
 
 . This directly leads to an expression for the three vector fields $B_x$, $B_y$ and $B_z$ at the time-step $t_{n+1}$, based only on information we have at time-step $t_n$. The following three equations therefore are our update-equations for the B-field at the next timestep
 
 $$
-B_x^{i, j, k}(t_{n+1}) = B_x^{i, j, k}(t_n) - \Delta t \left( \frac{E_y^{i, j, k+\frac{1}{2}} - E_y^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i, j+\frac{1}{2}, k} - E_z^{i, j-\frac{1}{2}, k}}{\Delta y} \right)
+B_x^{i, j, k}(t_{n+1}) = B_x^{i, j, k}(t_n) - \Delta t \left( \frac{E_z^{i, j+\frac{1}{2}, k} - E_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i, j, k+\frac{1}{2}} - E_y^{i, j, k-\frac{1}{2}}}{\Delta z} \right)
 $$
 $$
-B_y^{i, j, k}(t_{n+1}) = B_y^{i, j, k}(t_n) - \Delta t \left( \frac{E_z^{i+\frac{1}{2}, j, k} - E_z^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{E_x^{i, j, k+\frac{1}{2}} - E_x^{i, j, k-\frac{1}{2}}}{\Delta z} \right)
+B_y^{i, j, k}(t_{n+1}) = B_y^{i, j, k}(t_n) - \Delta t \left( \frac{E_x^{i, j, k+\frac{1}{2}} - E_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j, k} - E_z^{i-\frac{1}{2}, j, k}}{\Delta x} \right)
 $$
 $$
-B_z^{i, j, k}(t_{n+1}) = B_z^{i, j, k}(t_n) - \Delta t \left( \frac{E_x^{i, j+\frac{1}{2}, k} - E_x^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i+\frac{1}{2}, j, k} - E_y^{i-\frac{1}{2}, j, k}}{\Delta x} \right)
+B_z^{i, j, k}(t_{n+1}) = B_z^{i, j, k}(t_n) - \Delta t \left( \frac{E_y^{i+\frac{1}{2}, j, k} - E_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k} - E_x^{i, j-\frac{1}{2}, k}}{\Delta y} \right)
 $$
 
 . Similarly, Ampère's law can be approximated in the following three equations
 
 $$
-\frac{B_y^{i, j, k+\frac{1}{2}} - B_y^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{B_z^{i, j+\frac{1}{2}, k} - B_z^{i, j-\frac{1}{2}, k}}{\Delta y} = \mu_0 \left( J_x^{i, j, k} + \epsilon_0 \frac{E_x^{i, j, k}(t_{n+1}) - E_x^{i, j, k}(t_n)}{\Delta t} \right)
+\frac{B_z^{i, j+\frac{1}{2}, k} - B_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{B_y^{i, j, k+\frac{1}{2}} - B_y^{i, j, k-\frac{1}{2}}}{\Delta z} = \mu_0 \left( J_x^{i, j, k} + \epsilon_0 \frac{E_x^{i, j, k}(t_{n+1}) - E_x^{i, j, k}(t_n)}{\Delta t} \right)
 $$
 $$
-\frac{B_z^{i+\frac{1}{2}, j, k} - B_z^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{B_x^{i, j, k+\frac{1}{2}} - B_x^{i, j, k-\frac{1}{2}}}{\Delta z} = \mu_0 \left( J_y^{i, j, k} + \epsilon_0 \frac{E_y^{i, j, k}(t_{n+1}) - E_y^{i, j, k}(t_n)}{\Delta t} \right)
+\frac{B_x^{i, j, k+\frac{1}{2}} - B_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{B_z^{i+\frac{1}{2}, j, k} - B_z^{i-\frac{1}{2}, j, k}}{\Delta x} = \mu_0 \left( J_y^{i, j, k} + \epsilon_0 \frac{E_y^{i, j, k}(t_{n+1}) - E_y^{i, j, k}(t_n)}{\Delta t} \right)
 $$
 $$
-\frac{B_x^{i, j+\frac{1}{2}, k} - B_x^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{B_y^{i+\frac{1}{2}, j, k} - B_y^{i-\frac{1}{2}, j, k}}{\Delta x} = \mu_0 \left( J_z^{i, j, k} + \epsilon_0 \frac{E_z^{i, j, k}(t_{n+1}) - E_z^{i, j, k}(t_n)}{\Delta t} \right)
+\frac{B_y^{i+\frac{1}{2}, j, k} - B_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{B_x^{i, j+\frac{1}{2}, k} - B_x^{i, j-\frac{1}{2}, k}}{\Delta y} = \mu_0 \left( J_z^{i, j, k} + \epsilon_0 \frac{E_z^{i, j, k}(t_{n+1}) - E_z^{i, j, k}(t_n)}{\Delta t} \right)
 $$
 
 , leading to the update equations for the E-fields
 
 $$
-E_x^{i, j, k}(t_{n+1}) = E_x^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \left( \frac{B_y^{i, j, k+\frac{1}{2}} - B_y^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{B_z^{i, j+\frac{1}{2}, k} - B_z^{i, j-\frac{1}{2}, k}}{\Delta y} \right) - J_x^{i, j, k} \right)
+E_x^{i, j, k}(t_{n+1}) = E_x^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{B_z^{i, j+\frac{1}{2}, k} - B_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{1}{\mu_0} \left( \frac{B_y^{i, j, k+\frac{1}{2}} - B_y^{i, j, k-\frac{1}{2}}}{\Delta z} \right) - J_x^{i, j, k} \right)
 $$
 
 $$
-E_y^{i, j, k}(t_{n+1}) = E_y^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \left( \frac{B_z^{i+\frac{1}{2}, j, k} - B_z^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{B_x^{i, j, k+\frac{1}{2}} - B_x^{i, j, k-\frac{1}{2}}}{\Delta z} \right) - J_y^{i, j, k} \right)
+E_y^{i, j, k}(t_{n+1}) = E_y^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{B_x^{i, j, k+\frac{1}{2}} - B_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{1}{\mu_0} \left( \frac{B_z^{i+\frac{1}{2}, j, k} - B_z^{i-\frac{1}{2}, j, k}}{\Delta x} \right) - J_y^{i, j, k} \right)
 $$
 
 $$
-E_z^{i, j, k}(t_{n+1}) = E_z^{i, j, k}(t_n) +  \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \left( \frac{B_x^{i, j+\frac{1}{2}, k} - B_x^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{B_y^{i+\frac{1}{2}, j, k} - B_y^{i-\frac{1}{2}, j, k}}{\Delta x} \right) - J_z^{i, j, k} \right)
+E_z^{i, j, k}(t_{n+1}) = E_z^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{B_y^{i+\frac{1}{2}, j, k} - B_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{1}{\mu_0} \left( \frac{B_x^{i, j+\frac{1}{2}, k} - B_x^{i, j-\frac{1}{2}, k}}{\Delta y} \right) - J_z^{i, j, k} \right)
 $$
 
 . The discretization and structure of the grid becomes important for the implementation, so that step is next.
@@ -168,7 +168,7 @@ The indices in each direction starts at 0. The indices should be thought of as i
 $E_x^{0, 0, 0}$ is shifted half a cell size in negative y-direction and half a cell-size in negative z-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $E_x$ to:
 
 $$
-E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}(t_{n+1}) = E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}(t_n) + \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_y^{i, j-\frac{1}{2}, k} - B_y^{i, j-\frac{1}{2}, k-1}}{\Delta z} - \frac{B_z^{i, j, k-\frac{1}{2}} - B_z^{i, j-1, k-\frac{1}{2}}}{\Delta y} \right) - \frac{\Delta t}{\epsilon_0}J_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}
+E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}(t_{n+1}) = E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}(t_n) + \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_z^{i, j, k-\frac{1}{2}} - B_z^{i, j-1, k-\frac{1}{2}}}{\Delta y} - \frac{B_y^{i, j-\frac{1}{2}, k} - B_y^{i, j-\frac{1}{2}, k-1}}{\Delta z} \right) - \frac{\Delta t}{\epsilon_0}J_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}
 $$
 
 .
@@ -176,7 +176,7 @@ $$
 $E_y^{0, 0, 0}$ is shifted half a cell size in negative x-direction and half a cell-size in negative z-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $E_y$ to:
 
 $$
-E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}(t_{n+1}) = E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}(t_n) + \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_z^{i, j, k-\frac{1}{2}} - B_z^{i-1, j, k-\frac{1}{2}}}{\Delta x} - \frac{B_x^{i-\frac{1}{2}, j, k} - B_x^{i-\frac{1}{2}, j, k-1}}{\Delta z} \right) - \frac{\Delta t}{\epsilon_0} J_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}
+E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}(t_{n+1}) = E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}(t_n) + \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_x^{i-\frac{1}{2}, j, k} - B_x^{i-\frac{1}{2}, j, k-1}}{\Delta z} - \frac{B_z^{i, j, k-\frac{1}{2}} - B_z^{i-1, j, k-\frac{1}{2}}}{\Delta x} \right) - \frac{\Delta t}{\epsilon_0} J_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}
 $$
 
 .
@@ -184,7 +184,7 @@ $$
 $E_z^{0, 0, 0}$ is shifted half a cell size in negative x-direction and half a cell-size in negative y-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $E_z$ to:
 
 $$
-E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}(t_{n+1}) = E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}(t_n) +  \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_x^{i-\frac{1}{2}, j, k} - B_x^{i-\frac{1}{2}, j-1, k}}{\Delta y} - \frac{B_y^{i, j-\frac{1}{2}, k} - B_y^{i-1, j-\frac{1}{2}, k}}{\Delta x} \right) - \frac{\Delta t}{\epsilon_0}J_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}
+E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}(t_{n+1}) = E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}(t_n) +  \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_y^{i, j-\frac{1}{2}, k} - B_y^{i-1, j-\frac{1}{2}, k}}{\Delta x} - \frac{B_x^{i-\frac{1}{2}, j, k} - B_x^{i-\frac{1}{2}, j-1, k}}{\Delta y} \right) - \frac{\Delta t}{\epsilon_0}J_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}
 $$
 
 . Note in the adjusted equations, that the current J is defined at the edges parallel to its direction - at the same points as the electric fields in the same direction.
@@ -192,7 +192,7 @@ $$
 $B_x^{0, 0, 0}$ is shifted half a cell size in negative x-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $B_x$ to:
 
 $$
-B_x^{i-\frac{1}{2}, j, k}(t_{n+1}) = B_x^{i-\frac{1}{2}, j, k}(t_n) - \Delta t \left( \frac{E_y^{i-\frac{1}{2}, j, k+\frac{1}{2}} - E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i-\frac{1}{2}, j+\frac{1}{2}, k} - E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}}{\Delta y} \right)
+B_x^{i-\frac{1}{2}, j, k}(t_{n+1}) = B_x^{i-\frac{1}{2}, j, k}(t_n) - \Delta t \left( \frac{E_z^{i-\frac{1}{2}, j+\frac{1}{2}, k} - E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i-\frac{1}{2}, j, k+\frac{1}{2}} - E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}}{\Delta z} \right)
 $$
 
 .
@@ -200,7 +200,7 @@ $$
 $B_y^{0, 0, 0}$ is shifted half a cell size in negative y-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update equation for $B_y$ to:
 
 $$
-B_y^{i, j-\frac{1}{2}, k}(t_{n+1}) = B_y^{i, j-\frac{1}{2}, k}(t_n) - \Delta t \left( \frac{E_z^{i+\frac{1}{2}, j-\frac{1}{2}, k} - E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}}{\Delta x} - \frac{E_x^{i, j-\frac{1}{2}, k+\frac{1}{2}} - E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}}{\Delta z} \right)
+B_y^{i, j-\frac{1}{2}, k}(t_{n+1}) = B_y^{i, j-\frac{1}{2}, k}(t_n) - \Delta t \left( \frac{E_x^{i, j-\frac{1}{2}, k+\frac{1}{2}} - E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j-\frac{1}{2}, k} - E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}}{\Delta x} \right)
 $$
 
 .
@@ -208,7 +208,7 @@ $$
 $B_z^{0, 0, 0}$ is shifted half a cell size in negative z-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update equation for $B_z$ to:
 
 $$
-B_z^{i, j, k-\frac{1}{2}}(t_{n+1}) = B_z^{i, j, k-\frac{1}{2}}(t_n) - \Delta t \left( \frac{E_x^{i, j+\frac{1}{2}, k-\frac{1}{2}} - E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}}{\Delta y} - \frac{E_y^{i+\frac{1}{2}, j, k-\frac{1}{2}} - E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}}{\Delta x} \right)
+B_z^{i, j, k-\frac{1}{2}}(t_{n+1}) = B_z^{i, j, k-\frac{1}{2}}(t_n) - \Delta t \left( \frac{E_y^{i+\frac{1}{2}, j, k-\frac{1}{2}} - E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k-\frac{1}{2}} - E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}}{\Delta y} \right)
 $$
 
 .
@@ -243,7 +243,7 @@ for i in range(n_x + 1):
 		for k in range(n_z):
 			# NOTE: values at position (i+1/2)*dx, j*dy, k*dz are evaluated;
 			# calculation is shifted half an index in negative x-direction!
-			B_x_new = B_x[i, j, k] - dt*((E_y[i, j, k+1] - E_y[i, j, k])/dz - (E_z[i, j+1, k] - E_z[i, j, k])/dy)
+			B_x_new = B_x[i, j, k] - dt*((E_z[i, j+1, k] - E_z[i, j, k])/dy - (E_y[i, j, k+1] - E_y[i, j, k])/dz)
 			B_x[i, j, k] = B_x_new
 ```
 
@@ -256,7 +256,7 @@ for i in range(n_x):
 		for k in range(n_z):
 			# NOTE: values at position i*dx, (j+1/2)*dy, k*dz are evaluated;
 			# calculation is shifted half an index in negative y-direction!
-			B_y_new = B_y[i, j, k] - dt*((E_z[i+1, j, k] - E_z[i, j, k])/dx - (E_x[i, j, k+1] - E_x[i, j, k])/dz)
+			B_y_new = B_y[i, j, k] - dt*((E_x[i, j, k+1] - E_x[i, j, k])/dz - (E_z[i+1, j, k] - E_z[i, j, k])/dx)
 			B_y[i, j, k] = B_y_new
 ```
 
@@ -269,7 +269,7 @@ for i in range(n_x):
 		for k in range(n_z+1):
 			# NOTE: values at position i*dx, j*dy, (k+1/2)*dz are evaluated;
 			# calculation is shifted half an index in negative z-direction!
-			B_z_new = B_z[i, j, k] - dt*((E_x[i, j+1, k] - E_x[i, j, k])/dy - (E_y[i+1, j, k] - E_y[i, j, k])/dx) 
+			B_z_new = B_z[i, j, k] - dt*((E_y[i+1, j, k] - E_y[i, j, k])/dx - (E_x[i, j+1, k] - E_x[i, j, k])/dy)
 			B_z[i, j, k] = B_z_new
 ```
 
@@ -283,7 +283,7 @@ for i in range(n_x):
 		for k in range(1, n_z-1):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative y- and z-dir!
-			E_x_new = E_x[i, j, k] + (dt/(mu0*eps0))*((B_y[i, j, k] - B_y[i, j, k-1])/dz - (B_z[i, j, k] - B_z[i, j-1, k])/dy) - (dt/eps0)*J_x[i, j, k]
+			E_x_new = E_x[i, j, k] + (dt/(mu0*eps0))*((B_z[i, j, k] - B_z[i, j-1, k])/dy - (B_y[i, j, k] - B_y[i, j, k-1])/dz) - (dt/eps0)*J_x[i, j, k]
 			E_x[i, j, k] = E_x_new
 ```
 
@@ -296,7 +296,7 @@ for i in range(1, n_x-1):
 		for k in range(1, n_z-1):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative x- and z-dir!
-			E_y_new = E_y[i, j, k] + (dt/(mu0*eps0))*((B_z[i, j, k] - B_z[i-1, j, k])/dx - (B_x[i, j, k] - B_x[i, j, k-1])/dz) - (dt/eps0)*J_y[i, j, k]
+			E_y_new = E_y[i, j, k] + (dt/(mu0*eps0))*((B_x[i, j, k] - B_x[i, j, k-1])/dz - (B_z[i, j, k] - B_z[i-1, j, k])/dx) - (dt/eps0)*J_y[i, j, k]
 			E_y[i, j, k] = E_y_new
 ```
 
@@ -309,7 +309,7 @@ for i in range(1, n_x-1):
 		for k in range(n_z):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative x- and y-dir!
-			E_z_new = E_z[i, j, k] + (dt/(mu0*eps0))*((B_x[i, j, k] - B_x[i, j-1, k])/dy - (B_y[i, j, k] - B_y[i-1, j, k])/dx) - (dt/eps0)*J_z[i, j, k]
+			E_z_new = E_z[i, j, k] + (dt/(mu0*eps0))*((B_y[i, j, k] - B_y[i-1, j, k])/dx - (B_x[i, j, k] - B_x[i, j-1, k])/dy) - (dt/eps0)*J_z[i, j, k]
 			E_z[i, j, k] = E_z_new
 ```
 
