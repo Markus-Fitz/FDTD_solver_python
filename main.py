@@ -50,7 +50,7 @@ def update_Bx(fields):
             for k in range(fields.nz):
                 # values of Bx at position (i-1/2)*dx, j*dy, k*dz are evaluated;
                 # calculation is shifted half an index in negative x-direction!
-                B_x_new = fields.Bx[i, j, k] - dt*((fields.Ey[i, j, k+1] - fields.Ey[i, j, k])/fields.dz - (fields.Ez[i, j+1, k] - fields.Ez[i, j, k])/fields.dy)
+                B_x_new = fields.Bx[i, j, k] - dt*((fields.Ez[i, j+1, k] - fields.Ez[i, j, k])/fields.dy - (fields.Ey[i, j, k+1] - fields.Ey[i, j, k])/fields.dz)
                 
                 fields.Bx[i, j, k] = B_x_new
 
@@ -60,7 +60,7 @@ def update_By(fields):
             for k in range(fields.nz):
                 # values at position i*dx, (j+1/2)*dy, k*dz are evaluated;
                 # calculation is shifted half an index in negative y-direction!
-                B_y_new = fields.By[i, j, k] - dt*((fields.Ez[i+1, j, k] - fields.Ez[i, j, k])/fields.dx - (fields.Ex[i, j, k+1] - fields.Ex[i, j, k])/fields.dz)
+                B_y_new = fields.By[i, j, k] - dt*((fields.Ex[i, j, k+1] - fields.Ex[i, j, k])/fields.dz - (fields.Ez[i+1, j, k] - fields.Ez[i, j, k])/fields.dx)
 
                 fields.By[i, j, k] = B_y_new
 		
@@ -70,7 +70,7 @@ def update_Bz(fields):
             for k in range(fields.nz+1):
                 # NOTE: values at position i*dx, j*dy, (k+1/2)*dz are evaluated;
                 # calculation is shifted half an index in negative z-direction!
-                B_z_new = fields.Bz[i, j, k] - dt*((fields.Ex[i, j+1, k] - fields.Ex[i, j, k])/fields.dy - (fields.Ey[i+1, j, k] - fields.Ey[i, j, k])/fields.dx) 
+                B_z_new = fields.Bz[i, j, k] - dt*((fields.Ey[i+1, j, k] - fields.Ey[i, j, k])/fields.dx - (fields.Ex[i, j+1, k] - fields.Ex[i, j, k])/fields.dy)
                 
                 fields.Bz[i, j, k] = B_z_new
 		
@@ -80,7 +80,7 @@ def update_Ex(fields):
             for k in range(1, fields.nz):
                 # NOTE: Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative y- and z-dir!
-                E_x_new = fields.Ex[i, j, k] + (dt/(mu0*eps0))*((fields.By[i, j, k] - fields.By[i, j, k-1])/fields.dz - (fields.Bz[i, j, k] - fields.Bz[i, j-1, k])/fields.dy) - (dt/eps0)*fields.Jx[i, j, k]
+                E_x_new = fields.Ex[i, j, k] + (dt/(mu0*eps0))*((fields.Bz[i, j, k] - fields.Bz[i, j-1, k])/fields.dy - (fields.By[i, j, k] - fields.By[i, j, k-1])/fields.dz) - (dt/eps0)*fields.Jx[i, j, k]
 
                 fields.Ex[i, j, k] = E_x_new
 		
@@ -90,7 +90,7 @@ def update_Ey(fields):
             for k in range(1, fields.nz):
                 # NOTE: Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative x- and z-dir!
-                E_y_new = fields.Ey[i, j, k] + (dt/(mu0*eps0))*((fields.Bz[i, j, k] - fields.Bz[i-1, j, k])/fields.dx - (fields.Bx[i, j, k] - fields.Bx[i, j, k-1])/fields.dz) - (dt/eps0)*fields.Jy[i, j, k]
+                E_y_new = fields.Ey[i, j, k] + (dt/(mu0*eps0))*((fields.Bx[i, j, k] - fields.Bx[i, j, k-1])/fields.dz - (fields.Bz[i, j, k] - fields.Bz[i-1, j, k])/fields.dx) - (dt/eps0)*fields.Jy[i, j, k]
                 
                 fields.Ey[i, j, k] = E_y_new
 		
@@ -100,7 +100,7 @@ def update_Ez(fields):
             for k in range(fields.nz):
                 # NOTE: Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative x- and y-dir!
-                E_z_new = fields.Ez[i, j, k] + (dt/(mu0*eps0))*((fields.Bx[i, j, k] - fields.Bx[i, j-1, k])/fields.dy - (fields.By[i, j, k] - fields.By[i-1, j, k])/fields.dx) - (dt/eps0)*fields.Jz[i, j, k]
+                E_z_new = fields.Ez[i, j, k] + (dt/(mu0*eps0))*((fields.By[i, j, k] - fields.By[i-1, j, k])/fields.dx - (fields.Bx[i, j, k] - fields.Bx[i, j-1, k])/fields.dy) - (dt/eps0)*fields.Jz[i, j, k]
                 
                 fields.Ez[i, j, k] = E_z_new
 
