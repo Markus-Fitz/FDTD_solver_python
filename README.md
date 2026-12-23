@@ -163,9 +163,7 @@ The Yee grid proposed in 1966 is based on a rectilinear (in this case even more 
 
 The index notation for the coordinates of the values - $i$, $j$ and $k$ for the x-, y- and z-directions is discussed more closely in the following to avoid confusion with the half-index nature of the staggered grid.
 
-The indices in each direction starts at 0. The indices should be thought of as indexing the cell centers, not the field values. The field values are anchored to the cells, but always shifted by half of the cell-size in one (B-fields) or two (E-fields) of the three cardinal directions. The following illustration demonstrates the staggered grid and the places at which the field values are known / evaluated.
-
-![[Pasted image 20260213085030.png]]
+The indices in each direction starts at 0. The indices should be thought of as indexing the cell centers, not the field values. The field values are anchored to the cells, but always shifted by half of the cell-size in one (B-fields) or two (E-fields) of the three cardinal directions.
 
 $E_x^{0, 0, 0}$ is shifted half a cell size in negative y-direction and half a cell-size in negative z-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $E_x$ to:
 
