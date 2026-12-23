@@ -58,7 +58,7 @@ def update_By(fields):
     for i in range(fields.nx):
         for j in range(fields.ny+1):
             for k in range(fields.nz):
-                # values at position i*dx, (j+1/2)*dy, k*dz are evaluated;
+                # values at position i*dx, (j-1/2)*dy, k*dz are evaluated;
                 # calculation is shifted half an index in negative y-direction!
                 B_y_new = fields.By[i, j, k] - dt*((fields.Ex[i, j, k+1] - fields.Ex[i, j, k])/fields.dz - (fields.Ez[i+1, j, k] - fields.Ez[i, j, k])/fields.dx)
 
@@ -68,7 +68,7 @@ def update_Bz(fields):
     for i in range(fields.nx):
         for j in range(fields.ny):
             for k in range(fields.nz+1):
-                # NOTE: values at position i*dx, j*dy, (k+1/2)*dz are evaluated;
+                # NOTE: values at position i*dx, j*dy, (k-1/2)*dz are evaluated;
                 # calculation is shifted half an index in negative z-direction!
                 B_z_new = fields.Bz[i, j, k] - dt*((fields.Ey[i+1, j, k] - fields.Ey[i, j, k])/fields.dx - (fields.Ex[i, j+1, k] - fields.Ex[i, j, k])/fields.dy)
                 

@@ -68,7 +68,7 @@ $$
 \frac{\partial F}{\partial y} |_{i, j, k} \approx \frac{F^{i, j+\frac{1}{2}, k} - F^{i, j-\frac{1}{2}, k}}{\Delta y}
 $$
 $$
-\frac{\partial F}{\partial x} |_{i, j, k} \approx \frac{F^{i, j, k+\frac{1}{2}} - F^{i, j, k-\frac{1}{2}}}{\Delta z}
+\frac{\partial F}{\partial z} |_{i, j, k} \approx \frac{F^{i, j, k+\frac{1}{2}} - F^{i, j, k-\frac{1}{2}}}{\Delta z}
 $$
 
 , where the $\Delta x$, $\Delta y$ and $\Delta z$ describe the length of the cells in each direction (which is equal to the distance in between each field quantity).
@@ -91,7 +91,7 @@ $$
 
 Assuming that the initial fields adhere to all four equations, the induction law of Faraday (equation nr. 3) and Ampère's law (equation nr. 4) describe the time-evolution of both the electric and magnetic fields. The time-step becomes relevant now, and is noted by the time-index $n$, used to describe the $n$-th timestep $t_n$.
 
-The time-derivative $\frac{1}{\partial t}$ can be approximated in a similar way to the spacial derivatives. For a field $F(t)$, the approximation
+The time-derivative $\frac{\partial}{\partial t}$ can be approximated in a similar way to the spacial derivatives. For a field $F(t)$, the approximation
 
 $$
 \frac{\partial F}{\partial t} \approx \frac{F(t_{n+1}) - F(t_n)}{\Delta t}
@@ -241,7 +241,7 @@ The update equation for the $B_x$ field becomes:
 for i in range(n_x + 1):
 	for j in range(n_y):
 		for k in range(n_z):
-			# NOTE: values at position (i+1/2)*dx, j*dy, k*dz are evaluated;
+			# NOTE: values at position (i-1/2)*dx, j*dy, k*dz are evaluated;
 			# calculation is shifted half an index in negative x-direction!
 			B_x_new = B_x[i, j, k] - dt*((E_z[i, j+1, k] - E_z[i, j, k])/dy - (E_y[i, j, k+1] - E_y[i, j, k])/dz)
 			B_x[i, j, k] = B_x_new
@@ -254,7 +254,7 @@ for i in range(n_x + 1):
 for i in range(n_x):
 	for j in range(n_y+1):
 		for k in range(n_z):
-			# NOTE: values at position i*dx, (j+1/2)*dy, k*dz are evaluated;
+			# NOTE: values at position i*dx, (j-1/2)*dy, k*dz are evaluated;
 			# calculation is shifted half an index in negative y-direction!
 			B_y_new = B_y[i, j, k] - dt*((E_x[i, j, k+1] - E_x[i, j, k])/dz - (E_z[i+1, j, k] - E_z[i, j, k])/dx)
 			B_y[i, j, k] = B_y_new
@@ -267,7 +267,7 @@ for i in range(n_x):
 for i in range(n_x):
 	for j in range(n_y):
 		for k in range(n_z+1):
-			# NOTE: values at position i*dx, j*dy, (k+1/2)*dz are evaluated;
+			# NOTE: values at position i*dx, j*dy, (k-1/2)*dz are evaluated;
 			# calculation is shifted half an index in negative z-direction!
 			B_z_new = B_z[i, j, k] - dt*((E_y[i+1, j, k] - E_y[i, j, k])/dx - (E_x[i, j+1, k] - E_x[i, j, k])/dy)
 			B_z[i, j, k] = B_z_new
@@ -279,8 +279,8 @@ The update equation for the $E_x$ field is:
 ``` python
 
 for i in range(n_x):
-	for j in range(1, n_y-1):
-		for k in range(1, n_z-1):
+	for j in range(1, n_y):
+		for k in range(1, n_z):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative y- and z-dir!
 			E_x_new = E_x[i, j, k] + (dt/(mu0*eps0))*((B_z[i, j, k] - B_z[i, j-1, k])/dy - (B_y[i, j, k] - B_y[i, j, k-1])/dz) - (dt/eps0)*J_x[i, j, k]
@@ -291,9 +291,9 @@ for i in range(n_x):
 
 ``` python
 
-for i in range(1, n_x-1):
+for i in range(1, n_x):
 	for j in range(n_y):
-		for k in range(1, n_z-1):
+		for k in range(1, n_z):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative x- and z-dir!
 			E_y_new = E_y[i, j, k] + (dt/(mu0*eps0))*((B_x[i, j, k] - B_x[i, j, k-1])/dz - (B_z[i, j, k] - B_z[i-1, j, k])/dx) - (dt/eps0)*J_y[i, j, k]
@@ -304,8 +304,8 @@ for i in range(1, n_x-1):
 
 ``` python
 
-for i in range(1, n_x-1):
-	for j in range(1, n_y-1):
+for i in range(1, n_x):
+	for j in range(1, n_y):
 		for k in range(n_z):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative x- and y-dir!
