@@ -50,13 +50,13 @@ $$
 can first be expressed in three separate equations
 
 $$
-(\nabla \times A)_x = \frac{\partial A_y}{\partial z} - \frac{\partial A_z}{\partial y}
+(\nabla \times A)_x = \frac{\partial A_z}{\partial y} - \frac{\partial A_y}{\partial z}
 $$
 $$
-(\nabla \times A)_y = \frac{\partial A_z}{\partial x} - \frac{\partial A_x}{\partial z}
+(\nabla \times A)_y = \frac{\partial A_x}{\partial z} - \frac{\partial A_z}{\partial x}
 $$
 $$
-(\nabla \times A)_z = \frac{\partial A_x}{\partial y} - \frac{\partial A_y}{\partial x}
+(\nabla \times A)_z = \frac{\partial A_y}{\partial x} - \frac{\partial A_x}{\partial y}
 $$
 
 . Each partial differential acting on a field $F$ at a point specified by the index i, j, and k for the three spacial directions (from now on noted as a superscript on the corresponding field) can be expressed by the approximations
@@ -76,13 +76,13 @@ $$
 With this approximation, the cross product of the curl operator acting on a vector field can be expressed as
 
 $$
-(\nabla \times A)_x^{i, j, k} \approx \frac{A_y^{i, j, k+\frac{1}{2}} - A_y^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{A_z^{i, j+\frac{1}{2}, k} - A_z^{i, j-\frac{1}{2}, k}}{\Delta y}
+(\nabla \times A)_x^{i, j, k} \approx \frac{A_z^{i, j+\frac{1}{2}, k} - A_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{A_y^{i, j, k+\frac{1}{2}} - A_y^{i, j, k-\frac{1}{2}}}{\Delta z}
 $$
 $$
-(\nabla \times A)_y^{i, j, k} \approx \frac{A_z^{i+\frac{1}{2}, j, k} - A_z^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{A_x^{i, j, k+\frac{1}{2}} - A_x^{i, j, k-\frac{1}{2}}}{\Delta z}
+(\nabla \times A)_y^{i, j, k} \approx \frac{A_x^{i, j, k+\frac{1}{2}} - A_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{A_z^{i+\frac{1}{2}, j, k} - A_z^{i-\frac{1}{2}, j, k}}{\Delta x}
 $$
 $$
-(\nabla \times A)_z^{i, j, k} \approx \frac{A_x^{i, j+\frac{1}{2}, k} - A_x^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{A_y^{i+\frac{1}{2}, j, k} - A_y^{i-\frac{1}{2}, j, k}}{\Delta x}
+(\nabla \times A)_z^{i, j, k} \approx \frac{A_y^{i+\frac{1}{2}, j, k} - A_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{A_x^{i, j+\frac{1}{2}, k} - A_x^{i, j-\frac{1}{2}, k}}{\Delta y}
 $$
 
 . The nature of the staggered Yee grid is very convenient for evaluating these approximations to the partial differential equations. As is seen in the approximations above, the field values shifted by half a cell distance is needed to evaluate the central differences. This fits perfectly with the staggered grid proposed by Yee in his paper "Numerical Solution of Initial Boundary Value Problems Involving Maxwell's Equations in Isotropic Media". The values of $E_x$, $E_y$, $E_z$ as well as $B_x$, $B_y$ and $B_z$ are placed in such a way that the central difference scheme described above comes naturally.
