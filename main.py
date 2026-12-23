@@ -1,7 +1,4 @@
-try:
-    import cupy as np
-except ImportError:
-    import numpy as np
+import numpy as np
 
 # import grid and field classes
 from grid import Grid
