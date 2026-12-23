@@ -155,7 +155,33 @@ $$
 E_z^{i, j, k}(t_{n+1}) = E_z^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \left( \frac{B_y^{i+\frac{1}{2}, j, k} - B_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{B_x^{i, j+\frac{1}{2}, k} - B_x^{i, j-\frac{1}{2}, k}}{\Delta y} \right) - J_z^{i, j, k} \right)
 $$
 
-. The discretization and structure of the grid becomes important for the implementation, so that step is next.
+.
+
+### Leapfrog time stepping
+
+The update equations above are written with both fields at $t_n$ and $t_{n+1}$ to keep the notation simple. Taken literally, that would be the forward (explicit) Euler method: every update only uses values from the old time step. For a wave equation, forward Euler is unstable for any step size - the field amplitude grows a little in every step.
+
+The Yee scheme therefore staggers the fields in time in the same way as in space. The E-fields are known at the integer time steps $t_n = n \Delta t$, the B-fields at the half steps $t_{n+\frac{1}{2}} = (n+\frac{1}{2}) \Delta t$. Each field then "jumps over" the other one, which is why the scheme is called leapfrog:
+
+$$
+B^{n+\frac{1}{2}} = B^{n-\frac{1}{2}} - \Delta t \left( \nabla \times E^{n} \right)
+$$
+
+$$
+E^{n+1} = E^{n} + \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \nabla \times B^{n+\frac{1}{2}} - J^{n+\frac{1}{2}} \right)
+$$
+
+. The curl on the right-hand side always sits exactly in the middle of the interval it advances the other field across. The time difference is therefore a central difference, second-order accurate like the spatial differences, instead of the first-order forward difference it looks like above. The update equations derived above stay exactly the same; only their time labels change: read $B(t_n)$ and $B(t_{n+1})$ as $B^{n-\frac{1}{2}}$ and $B^{n+\frac{1}{2}}$, and the curl terms as being evaluated at the time in between.
+
+In `main.py` this staggering follows from the order of the updates inside the time loop: `update_Ex/Ey/Ez` use the B-fields from the end of the previous pass, then `update_Bx/By/Bz` use the freshly updated E-fields. Since each field only depends on the other one, the arrays can be overwritten in place, and the order of the x, y and z components within one field does not matter. After pass $n$ of the loop, the E arrays hold $E^{n}$ and the B arrays hold $B^{n+\frac{1}{2}}$ - B is always half a step ahead of E.
+
+Three consequences of the leapfrog scheme:
+
+- **Stability limit.** The scheme is stable only if the time step is short compared with the time a wave needs to cross one cell (Courant-Friedrichs-Lewy condition). For a rectilinear grid, $c \Delta t \le 1 / \sqrt{1/\Delta x^2 + 1/\Delta y^2 + 1/\Delta z^2}$, which for cubic cells is a Courant number $S = c \Delta t / \Delta x \le 1/\sqrt{3} \approx 0.577$. Above that limit, errors grow exponentially. The default case runs at $S \approx 0.3$.
+- **E and B are half a step apart.** Exported fields, and anything combining both (energy density, the Poynting vector $E \times H$, port power), have to account for that, for example by averaging B in time: $B^{n} \approx \frac{1}{2} \left( B^{n-\frac{1}{2}} + B^{n+\frac{1}{2}} \right)$.
+- **Sources belong to the half step.** The current density $J$ enters the E-update, so it is centred at $t_{n+\frac{1}{2}}$; a source signal evaluated at $(n+\frac{1}{2}) \Delta t$ keeps it consistent with the scheme.
+
+The discretization and structure of the grid becomes important for the implementation, so that step is next.
 
 ## Yee grid and implementation
 
