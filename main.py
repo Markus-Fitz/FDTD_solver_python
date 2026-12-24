@@ -21,7 +21,7 @@ c_max = 1/np.sqrt(eps0*mu0)
 
 print(c_max)
 
-#end-time of simulation in seconds - 10ns
+#end-time of simulation in seconds - 20ns
 tend = 4001*5e-12
 
 #time-step size
@@ -31,8 +31,7 @@ dt = 5e-12
 C = dt*c_max / domain.d
 
 # TODO: assert error if courant number is larger than
-#max. desired courant number, has to be lower than one
-# C_limit = 0.1
+#max. desired courant number, has to be lower than ~0.577
 
 #timesteps
 tsteps = int(np.floor(tend/dt))
@@ -206,17 +205,15 @@ for t in range(tsteps):
 
     print("Simulating timestep", t)
 
-    # Ey-source in the middle of the domain; f=2.3984GHz -> resonant modes for chosen domain size
-    fields.Ey[12, 12, 12] = 1.0*np.sin(2*np.pi*2398400000*dt*t)
-    fields.Ey[13, 12, 12] = 1.0*np.sin(2*np.pi*2398400000*dt*t)
-    fields.Ey[12, 12, 13] = 1.0*np.sin(2*np.pi*2398400000*dt*t)
-    fields.Ey[13, 12, 13] = 1.0*np.sin(2*np.pi*2398400000*dt*t)
-
-    # Jy-source calculated to present roughly 377 ohm into vacuum of cavity
-    fields.Jy[12, 12, 12] = (1.0/(377.0))*np.sin(2*np.pi*2398400000*dt*t)
-    fields.Jy[13, 12, 12] = (1.0/(377.0))*np.sin(2*np.pi*2398400000*dt*t)
-    fields.Jy[12, 12, 13] = (1.0/(377.0))*np.sin(2*np.pi*2398400000*dt*t)
-    fields.Jy[13, 12, 13] = (1.0/(377.0))*np.sin(2*np.pi*2398400000*dt*t)
+    # Ey-source at x/4, y/2, z/4; f=2.243GHz -> resonant modes for chosen domain size
+    fields.Ey[12, 12, 12] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
+    fields.Ey[13, 12, 12] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
+    fields.Ey[12, 12, 13] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
+    fields.Ey[13, 12, 13] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
+    fields.Ey[12, 13, 12] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
+    fields.Ey[13, 13, 12] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
+    fields.Ey[12, 13, 13] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
+    fields.Ey[13, 13, 13] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
 
     update_Ex(fields)
     update_Ey(fields)
@@ -232,8 +229,6 @@ for t in range(tsteps):
     update_Bx(fields)
     update_By(fields)
     update_Bz(fields)
-
-    # apply_BCs_B(fields)
 
     # interpolation of Bx, By and Bz values for Paraview export
     calc_Bx_exp(fields)
