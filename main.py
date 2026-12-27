@@ -6,12 +6,15 @@ from field import Field
 from vtk_export import export_data
 
 # define domain
-domain = Grid(50, 25, 50, 0.005) # domain size is 25cm x 12.5cm x 25cm
+domain = Grid(75, 150, 75, 0.005) # domain size is 37.5 x 75 x 37.5 cm
 fields = Field(domain)
 
 # define global parameters
 #vacuum permittivity
 eps0 = 8.8542e-12
+
+fields.eps_r[:, 75:, :] = 2.0
+fields.mu_r[:, 75:, :] = 2.0
 
 #vacuum permeability
 mu0 = 1.2566e-6
@@ -22,7 +25,7 @@ c_max = 1/np.sqrt(eps0*mu0)
 print(c_max)
 
 #end-time of simulation in seconds - 20ns
-tend = 4001*5e-12
+tend = 4000*5e-12
 
 #time-step size
 dt = 5e-12
@@ -43,65 +46,86 @@ print("Courant number is ", C, ".")
 #print("periods of source simulated:", tend * 1000000000)
 
 # definition of update functions
-def update_Bx(fields):
+def update_Hx(fields):
     for i in range(fields.nx + 1):
         for j in range(fields.ny):
             for k in range(fields.nz):
-                # values of Bx at position (i-1/2)*dx, j*dy, k*dz are evaluated;
+                # values at position (i-1/2)*dx, j*dy, k*dz are evaluated;
                 # calculation is shifted half an index in negative x-direction!
-                B_x_new = fields.Bx[i, j, k] - dt*((fields.Ez[i, j+1, k] - fields.Ez[i, j, k])/fields.dy - (fields.Ey[i, j, k+1] - fields.Ey[i, j, k])/fields.dz)
-                
-                fields.Bx[i, j, k] = B_x_new
 
-def update_By(fields):
+                if i == 0:
+                    mu_r = fields.mu_r[i, j, k]
+                elif i == fields.nx:
+                    mu_r = fields.mu_r[i-1, j, k]
+                else:
+                    mu_r = 0.5*(fields.mu_r[i-1, j, k] + fields.mu_r[i, j, k])
+
+                fields.Hx[i, j, k] -= (dt/(mu0*mu_r))*((fields.Ez[i, j+1, k] - fields.Ez[i, j, k])/fields.dy - (fields.Ey[i, j, k+1] - fields.Ey[i, j, k])/fields.dz)
+
+def update_Hy(fields):
     for i in range(fields.nx):
         for j in range(fields.ny+1):
             for k in range(fields.nz):
                 # values at position i*dx, (j-1/2)*dy, k*dz are evaluated;
                 # calculation is shifted half an index in negative y-direction!
-                B_y_new = fields.By[i, j, k] - dt*((fields.Ex[i, j, k+1] - fields.Ex[i, j, k])/fields.dz - (fields.Ez[i+1, j, k] - fields.Ez[i, j, k])/fields.dx)
 
-                fields.By[i, j, k] = B_y_new
+                if j == 0:
+                    mu_r = fields.mu_r[i, j, k]
+                elif j == fields.ny:
+                    mu_r = fields.mu_r[i, j-1, k]
+                else:
+                    mu_r = 0.5*(fields.mu_r[i, j-1, k] + fields.mu_r[i, j, k])
+                
+                fields.Hy[i, j, k] -= (dt/(mu0*mu_r))*((fields.Ex[i, j, k+1] - fields.Ex[i, j, k])/fields.dz - (fields.Ez[i+1, j, k] - fields.Ez[i, j, k])/fields.dx)
 		
-def update_Bz(fields):
+def update_Hz(fields):
     for i in range(fields.nx):
         for j in range(fields.ny):
             for k in range(fields.nz+1):
-                # NOTE: values at position i*dx, j*dy, (k-1/2)*dz are evaluated;
+                # values at position i*dx, j*dy, (k-1/2)*dz are evaluated;
                 # calculation is shifted half an index in negative z-direction!
-                B_z_new = fields.Bz[i, j, k] - dt*((fields.Ey[i+1, j, k] - fields.Ey[i, j, k])/fields.dx - (fields.Ex[i, j+1, k] - fields.Ex[i, j, k])/fields.dy)
-                
-                fields.Bz[i, j, k] = B_z_new
+
+                if k == 0:                                                    
+                    mu_r = fields.mu_r[i, j, k]
+                elif k == fields.nz:
+                    mu_r = fields.mu_r[i, j, k-1]                               
+                else:                                                         
+                    mu_r = 0.5*(fields.mu_r[i, j, k-1] + fields.mu_r[i, j, k])
+
+                fields.Hz[i, j, k] -= (dt/(mu0*mu_r))*((fields.Ey[i+1, j, k] - fields.Ey[i, j, k])/fields.dx - (fields.Ex[i, j+1, k] - fields.Ex[i, j, k])/fields.dy)
 		
 def update_Ex(fields):
     for i in range(fields.nx):
         for j in range(1, fields.ny):
             for k in range(1, fields.nz):
-                # NOTE: Only the inner edges can be evaluated!
+                # Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative y- and z-dir!
-                E_x_new = fields.Ex[i, j, k] + (dt/(mu0*eps0))*((fields.Bz[i, j, k] - fields.Bz[i, j-1, k])/fields.dy - (fields.By[i, j, k] - fields.By[i, j, k-1])/fields.dz) - (dt/eps0)*fields.Jx[i, j, k]
 
-                fields.Ex[i, j, k] = E_x_new
+                eps_r = 0.25*(fields.eps_r[i, j-1, k-1] + fields.eps_r[i, j, k-1] + fields.eps_r[i, j-1, k] + fields.eps_r[i, j, k])
+
+                fields.Ex[i, j, k] += (dt/(eps0*eps_r))*((fields.Hz[i, j, k] - fields.Hz[i, j-1, k])/fields.dy - (fields.Hy[i, j, k] - fields.Hy[i, j, k-1])/fields.dz - fields.Jx[i, j, k])
 		
 def update_Ey(fields):
     for i in range(1, fields.nx):
         for j in range(fields.ny):
             for k in range(1, fields.nz):
-                # NOTE: Only the inner edges can be evaluated!
+                # Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative x- and z-dir!
-                E_y_new = fields.Ey[i, j, k] + (dt/(mu0*eps0))*((fields.Bx[i, j, k] - fields.Bx[i, j, k-1])/fields.dz - (fields.Bz[i, j, k] - fields.Bz[i-1, j, k])/fields.dx) - (dt/eps0)*fields.Jy[i, j, k]
-                
-                fields.Ey[i, j, k] = E_y_new
+
+                eps_r = 0.25*(fields.eps_r[i, j-1, k-1] + fields.eps_r[i, j, k-1] + fields.eps_r[i, j-1, k] + fields.eps_r[i, j, k])
+
+                fields.Ey[i, j, k] += (dt/(eps0*eps_r))*((fields.Hx[i, j, k] - fields.Hx[i, j, k-1])/fields.dz - (fields.Hz[i, j, k] - fields.Hz[i-1, j, k])/fields.dx - fields.Jy[i, j, k])
 		
 def update_Ez(fields):
     for i in range(1, fields.nx):
         for j in range(1, fields.ny):
             for k in range(fields.nz):
-                # NOTE: Only the inner edges can be evaluated!
+                # Only the inner edges can be evaluated!
                 # Calculation is shifted half an index in negative x- and y-dir!
-                E_z_new = fields.Ez[i, j, k] + (dt/(mu0*eps0))*((fields.By[i, j, k] - fields.By[i-1, j, k])/fields.dx - (fields.Bx[i, j, k] - fields.Bx[i, j-1, k])/fields.dy) - (dt/eps0)*fields.Jz[i, j, k]
-                
-                fields.Ez[i, j, k] = E_z_new
+
+                eps_r = 0.25*(fields.eps_r[i, j-1, k-1] + fields.eps_r[i, j, k-1] + fields.eps_r[i, j-1, k] + fields.eps_r[i, j, k])
+
+                fields.Ez[i, j, k] += (dt/(eps0*eps_r))*((fields.Hy[i, j, k] - fields.Hy[i-1, j, k])/fields.dx - (fields.Hx[i, j, k] - fields.Hx[i, j-1, k])/fields.dy - fields.Jz[i, j, k])
 
 # interpolation calculations for E field exports
 def calc_Ex_exp(fields):
@@ -122,25 +146,36 @@ def calc_Ez_exp(fields):
             for k in range(fields.nz):
                 fields.Ez_exp[i, j, k] = (fields.Ez[i, j, k]+fields.Ez[i+1, j, k]+fields.Ez[i, j+1, k]+fields.Ez[i+1, j+1, k])/4.0
 
-# interpolation calculations for B field exports
+# interpolation calculations for H field exports
 
-def calc_Bx_exp(fields):
+def calc_Hx_exp(fields):
     for i in range(fields.nx):
         for j in range(fields.ny):
             for k in range(fields.nz):
-                fields.Bx_exp[i, j, k] = (fields.Bx[i, j, k] + fields.Bx[i+1, j, k])/2.0
+                fields.Hx_exp[i, j, k] = (fields.Hx[i, j, k] + fields.Hx[i+1, j, k])/2.0
 
-def calc_By_exp(fields):
+def calc_Hy_exp(fields):
     for i in range(fields.nx):
         for j in range(fields.ny):
             for k in range(fields.nz):
-                fields.By_exp[i, j, k] = (fields.By[i, j, k] + fields.By[i, j+1, k])/2.0
+                fields.Hy_exp[i, j, k] = (fields.Hy[i, j, k] + fields.Hy[i, j+1, k])/2.0
 
-def calc_Bz_exp(fields):
+def calc_Hz_exp(fields):
     for i in range(fields.nx):
         for j in range(fields.ny):
             for k in range(fields.nz):
-                fields.Bz_exp[i, j, k] = (fields.Bz[i, j, k] + fields.Bz[i, j, k+1])/2.0
+                fields.Hz_exp[i, j, k] = (fields.Hz[i, j, k] + fields.Hz[i, j, k+1])/2.0
+
+def apply_sources_E(fields, t):
+    # sources for E fields
+    f = 5e9
+    w = 15          # spot radius in cells
+
+    for x in range(-35, 35):
+        for z in range(-35, 35):
+            sig = np.sin(2*np.pi*f*(t+0.5*x)*dt) / np.cosh((t-100)/10)
+            fields.Ex[38 + x, 1, 38 + z] = sig * np.exp(-(x**2 + z**2)/w**2)
+
 
 def apply_BCs_E(fields):
     # BCs for Ex fields
@@ -148,7 +183,8 @@ def apply_BCs_E(fields):
     for i in range(fields.nx):
         for j in range(fields.ny+1):
             fields.Ex[i, j, 0] = 0.0 #fields.Ex[i, j, 1]
-            fields.Ex[i, j, fields.nz] = 0.0 #fields.Ex[i, j, fields.nz-1]
+            #fields.Ex[i, j, fields.nz] = 0.0 #fields.Ex[i, j, fields.nz-1]
+            fields.Ex[i, j, fields.nz] = -fields.Ex[i, j, fields.nz-1]
 
     # Ex BCs for y = 0 and y = ny+1
     for i in range(fields.nx):
@@ -161,7 +197,8 @@ def apply_BCs_E(fields):
     for i in range(fields.nx+1):
         for j in range(fields.ny):
             fields.Ey[i, j, 0] = 0.0 #fields.Ey[i, j, 1]
-            fields.Ey[i, j, fields.nz] = 0.0 #fields.Ey[i, j, fields.nz-1]
+            #fields.Ey[i, j, fields.nz] = 0.0 #fields.Ey[i, j, fields.nz-1]
+            fields.Ey[i, j, fields.nz] = -fields.Ey[i, j, fields.nz-1]
 
     # Ey BCs for x = 0 and x = nx+1
     for j in range(fields.ny):
@@ -182,38 +219,33 @@ def apply_BCs_E(fields):
             fields.Ez[0, j, k] = 0.0 #fields.Ez[1, j, k]
             fields.Ez[fields.nx, j, k] = 0.0 #fields.Ez[fields.nx-1, j, k]
 
-def apply_BCs_B(fields):
-    # BCs for Bx
+#def apply_sources_H(fields):
+    # H-sources live here
+
+def apply_BCs_H(fields):
+    # BCs for Hx
     for j in range(fields.ny):
         for k in range(fields.nz):
-            fields.Bx[0, j, k] = fields.Bx[1, j, k]
-            fields.Bx[fields.nx, j, k] = fields.Bx[fields.nx-1, j, k]
+            fields.Hx[0, j, k] = fields.Hx[1, j, k]
+            fields.Hx[fields.nx, j, k] = fields.Hx[fields.nx-1, j, k]
 
-    # BCs for By
+    # BCs for Hy
     for i in range(fields.nx):
         for k in range(fields.nz):
-            fields.By[i, 0, k] = fields.By[i, 1, k]
-            fields.By[i, fields.ny, k] = fields.By[i, fields.ny-1, k]
+            fields.Hy[i, 0, k] = fields.By[i, 1, k]
+            fields.Hy[i, fields.ny, k] = fields.Hy[i, fields.ny-1, k]
 
-    # BCs for Bz
+    # BCs for Hz
     for i in range(fields.nx):
         for j in range(fields.ny):
-            fields.Bz[i, j, 0] = fields.Bz[i, j, 1]
-            fields.Bz[i, j, fields.nz] = fields.Bz[i, j, fields.nz-1]
+            fields.Hz[i, j, 0] = fields.Bz[i, j, 1]
+            fields.Hz[i, j, fields.nz] = fields.Hz[i, j, fields.nz-1]
 
 for t in range(tsteps):
 
     print("Simulating timestep", t)
 
-    # Ey-source at x/4, y/2, z/4; f=2.243GHz -> resonant modes for chosen domain size
-    fields.Ey[12, 12, 12] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
-    fields.Ey[13, 12, 12] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
-    fields.Ey[12, 12, 13] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
-    fields.Ey[13, 12, 13] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
-    fields.Ey[12, 13, 12] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
-    fields.Ey[13, 13, 12] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
-    fields.Ey[12, 13, 13] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
-    fields.Ey[13, 13, 13] += 1.0*np.sin(2*np.pi*2243000000*dt*t)
+    apply_sources_E(fields, t)
 
     update_Ex(fields)
     update_Ey(fields)
@@ -226,14 +258,16 @@ for t in range(tsteps):
     calc_Ey_exp(fields)
     calc_Ez_exp(fields)
 
-    update_Bx(fields)
-    update_By(fields)
-    update_Bz(fields)
+    #apply_sources_B(fields)
+
+    update_Hx(fields)
+    update_Hy(fields)
+    update_Hz(fields)
 
     # interpolation of Bx, By and Bz values for Paraview export
-    calc_Bx_exp(fields)
-    calc_By_exp(fields)
-    calc_Bz_exp(fields)
+    calc_Hx_exp(fields)
+    calc_Hy_exp(fields)
+    calc_Hz_exp(fields)
 
     filename = "timestep " + str(t)
 

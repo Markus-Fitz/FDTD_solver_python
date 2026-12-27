@@ -33,16 +33,20 @@ class Field:
 
         # magnetic fields; located on cube faces
         # Bx oriented in x+ direction -> one more value than cell count in x-direction
-        self.Bx = np.zeros((nx+1, ny, nz))
+        self.Hx = np.zeros((nx+1, ny, nz))
         # Bx export field for colocated visualization
-        self.Bx_exp = np.zeros((nx, ny, nz))
+        self.Hx_exp = np.zeros((nx, ny, nz))
         # By oriented in y+ direction -> one more value than cell count in y-direction
-        self.By = np.zeros((nx, ny+1, nz))
+        self.Hy = np.zeros((nx, ny+1, nz))
         # By export field for colocated visualization
-        self.By_exp = np.zeros((nx, ny, nz))
+        self.Hy_exp = np.zeros((nx, ny, nz))
         # Bz oriented in z+ direction -> one more value than cell count in z-direction
-        self.Bz = np.zeros((nx, ny, nz+1))
+        self.Hz = np.zeros((nx, ny, nz+1))
         # Bz export field for colocated visualization
-        self.Bz_exp = np.zeros((nx, ny, nz))
+        self.Hz_exp = np.zeros((nx, ny, nz))
 
-        # TODO: material parameters
+        # relative permittivity; located in cube centers
+        self.eps_r = np.ones((nx, ny, nz))
+
+        # relative permeability; located on cube faces
+        self.mu_r = np.ones((nx, ny, nz))

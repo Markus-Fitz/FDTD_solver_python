@@ -7,9 +7,9 @@ def export_data(field, grid, path):
     Ey = field.Ey_exp
     Ez = field.Ez_exp
 
-    Bx = field.Bx_exp
-    By = field.By_exp
-    Bz = field.Bz_exp
+    Hx = field.Hx_exp
+    Hy = field.Hy_exp
+    Hz = field.Hz_exp
 
     imageToVTK(
         str("output/" + path),
@@ -19,8 +19,8 @@ def export_data(field, grid, path):
             "E_y": Ey,
             "E_z": Ez,
 
-            "B_x": Bx,
-            "B_y": By,
-            "B_z": Bz,
+            "H_x": Hx,
+            "H_y": Hy,
+            "H_z": Hz,
         }
     )

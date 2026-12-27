@@ -20,13 +20,13 @@ $$
 \nabla \cdot E = \frac{\rho}{\epsilon_0}
 $$
 $$
-\nabla \cdot B = 0
+\nabla \cdot H = 0
 $$
 $$
-\nabla \times E = - \frac{\partial B}{\partial t}
+\nabla \times E = - \mu_0 \mu_r \frac{\partial H}{\partial t}
 $$
 $$
-\nabla \times B = \mu_0 (J + \epsilon_0 \frac{\partial E}{\partial t})
+\nabla \times H = J + \epsilon_0 \epsilon_r \frac{\partial E}{\partial t}
 $$
 
 ## Yee grid
@@ -85,7 +85,7 @@ $$
 (\nabla \times A)_z^{i, j, k} \approx \frac{A_y^{i+\frac{1}{2}, j, k} - A_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{A_x^{i, j+\frac{1}{2}, k} - A_x^{i, j-\frac{1}{2}, k}}{\Delta y}
 $$
 
-. The nature of the staggered Yee grid is very convenient for evaluating these approximations to the partial differential equations. As is seen in the approximations above, the field values shifted by half a cell distance is needed to evaluate the central differences. This fits perfectly with the staggered grid proposed by Yee in his paper "Numerical Solution of Initial Boundary Value Problems Involving Maxwell's Equations in Isotropic Media". The values of $E_x$, $E_y$, $E_z$ as well as $B_x$, $B_y$ and $B_z$ are placed in such a way that the central difference scheme described above comes naturally.
+. The nature of the staggered Yee grid is very convenient for evaluating these approximations to the partial differential equations. As is seen in the approximations above, the field values shifted by half a cell distance is needed to evaluate the central differences. This fits perfectly with the staggered grid proposed by Yee in his paper "Numerical Solution of Initial Boundary Value Problems Involving Maxwell's Equations in Isotropic Media". The values of $E_x$, $E_y$, $E_z$ as well as $H_x$, $H_y$ and $H_z$ are placed in such a way that the central difference scheme described above comes naturally.
 
 ## Time evolution of fields
 
@@ -102,99 +102,72 @@ is used, with $\Delta t$ being one time-step in the discretized time domain.
 With this approximation, the Induction law of Faraday,
 
 $$
-\nabla \times E = - \frac{\partial B}{\partial t}
+\nabla \times E = - \mu_0 \mu_r \frac{\partial H}{\partial t}
 $$
 
 , can be rewritten as the three equations
 
 $$
-\frac{E_z^{i, j+\frac{1}{2}, k} - E_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i, j, k+\frac{1}{2}} - E_y^{i, j, k-\frac{1}{2}}}{\Delta z} = - \frac{B_x^{i, j, k}(t_{n+1}) - B_x^{i, j, k}(t_n)}{\Delta t}
+\frac{E_z^{i, j+\frac{1}{2}, k} - E_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i, j, k+\frac{1}{2}} - E_y^{i, j, k-\frac{1}{2}}}{\Delta z} = -\mu_0 \mu_r^{i, j, k} \frac{H_x^{i, j, k}(t_{n+1}) - H_x^{i, j, k}(t_n)}{\Delta t}
 $$
 $$
-\frac{E_x^{i, j, k+\frac{1}{2}} - E_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j, k} - E_z^{i-\frac{1}{2}, j, k}}{\Delta x} = - \frac{B_y^{i, j, k}(t_{n+1}) - B_y^{i, j, k}(t_n)}{\Delta t}
+\frac{E_x^{i, j, k+\frac{1}{2}} - E_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j, k} - E_z^{i-\frac{1}{2}, j, k}}{\Delta x} = - \mu_0 \mu_r^{i, j, k} \frac{H_y^{i, j, k}(t_{n+1}) - H_y^{i, j, k}(t_n)}{\Delta t}
 $$
 $$
-\frac{E_y^{i+\frac{1}{2}, j, k} - E_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k} - E_x^{i, j-\frac{1}{2}, k}}{\Delta y} = - \frac{B_z^{i, j, k}(t_{n+1}) - B_z^{i, j, k}(t_n)}{\Delta t}
+\frac{E_y^{i+\frac{1}{2}, j, k} - E_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k} - E_x^{i, j-\frac{1}{2}, k}}{\Delta y} = - \mu_0 \mu_r^{i, j, k} \frac{H_z^{i, j, k}(t_{n+1}) - H_z^{i, j, k}(t_n)}{\Delta t}
 $$
 
-. This directly leads to an expression for the three vector fields $B_x$, $B_y$ and $B_z$ at the time-step $t_{n+1}$, based only on information we have at time-step $t_n$. The following three equations therefore are our update-equations for the B-field at the next timestep
+. This directly leads to an expression for the three vector fields $H_x$, $H_y$ and $H_z$ at the time-step $t_{n+1}$, based only on information we have at time-step $t_n$. The following three equations therefore are our update-equations for the H-field at the next timestep
 
 $$
-B_x^{i, j, k}(t_{n+1}) = B_x^{i, j, k}(t_n) - \Delta t \left( \frac{E_z^{i, j+\frac{1}{2}, k} - E_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i, j, k+\frac{1}{2}} - E_y^{i, j, k-\frac{1}{2}}}{\Delta z} \right)
+H_x^{i, j, k}(t_{n+1}) = H_x^{i, j, k}(t_n) - \frac{\Delta t}{\mu_0 \mu_r^{i, j, k}} \left( \frac{E_z^{i, j+\frac{1}{2}, k} - E_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i, j, k+\frac{1}{2}} - E_y^{i, j, k-\frac{1}{2}}}{\Delta z} \right)
 $$
 $$
-B_y^{i, j, k}(t_{n+1}) = B_y^{i, j, k}(t_n) - \Delta t \left( \frac{E_x^{i, j, k+\frac{1}{2}} - E_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j, k} - E_z^{i-\frac{1}{2}, j, k}}{\Delta x} \right)
+H_y^{i, j, k}(t_{n+1}) = H_y^{i, j, k}(t_n) - \frac{\Delta t}{\mu_0 \mu_r^{i, j, k}} \left( \frac{E_x^{i, j, k+\frac{1}{2}} - E_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j, k} - E_z^{i-\frac{1}{2}, j, k}}{\Delta x} \right)
 $$
 $$
-B_z^{i, j, k}(t_{n+1}) = B_z^{i, j, k}(t_n) - \Delta t \left( \frac{E_y^{i+\frac{1}{2}, j, k} - E_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k} - E_x^{i, j-\frac{1}{2}, k}}{\Delta y} \right)
+H_z^{i, j, k}(t_{n+1}) = H_z^{i, j, k}(t_n) - \frac{\Delta t}{\mu_0 \mu_r^{i, j, k}} \left( \frac{E_y^{i+\frac{1}{2}, j, k} - E_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k} - E_x^{i, j-\frac{1}{2}, k}}{\Delta y} \right)
 $$
 
 . Similarly, Ampère's law can be approximated in the following three equations
 
 $$
-\frac{B_z^{i, j+\frac{1}{2}, k} - B_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{B_y^{i, j, k+\frac{1}{2}} - B_y^{i, j, k-\frac{1}{2}}}{\Delta z} = \mu_0 \left( J_x^{i, j, k} + \epsilon_0 \frac{E_x^{i, j, k}(t_{n+1}) - E_x^{i, j, k}(t_n)}{\Delta t} \right)
+\frac{H_z^{i, j+\frac{1}{2}, k} - H_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{H_y^{i, j, k+\frac{1}{2}} - H_y^{i, j, k-\frac{1}{2}}}{\Delta z} = J_x^{i, j, k} + \epsilon_0 \epsilon_r^{i, j, k} \frac{E_x^{i, j, k}(t_{n+1}) - E_x^{i, j, k}(t_n)}{\Delta t}
 $$
 $$
-\frac{B_x^{i, j, k+\frac{1}{2}} - B_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{B_z^{i+\frac{1}{2}, j, k} - B_z^{i-\frac{1}{2}, j, k}}{\Delta x} = \mu_0 \left( J_y^{i, j, k} + \epsilon_0 \frac{E_y^{i, j, k}(t_{n+1}) - E_y^{i, j, k}(t_n)}{\Delta t} \right)
+\frac{H_x^{i, j, k+\frac{1}{2}} - H_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{H_z^{i+\frac{1}{2}, j, k} - H_z^{i-\frac{1}{2}, j, k}}{\Delta x} = J_y^{i, j, k} + \epsilon_0 \epsilon_r^{i, j, k} \frac{E_y^{i, j, k}(t_{n+1}) - E_y^{i, j, k}(t_n)}{\Delta t}
 $$
 $$
-\frac{B_y^{i+\frac{1}{2}, j, k} - B_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{B_x^{i, j+\frac{1}{2}, k} - B_x^{i, j-\frac{1}{2}, k}}{\Delta y} = \mu_0 \left( J_z^{i, j, k} + \epsilon_0 \frac{E_z^{i, j, k}(t_{n+1}) - E_z^{i, j, k}(t_n)}{\Delta t} \right)
+\frac{H_y^{i+\frac{1}{2}, j, k} - H_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{H_x^{i, j+\frac{1}{2}, k} - H_x^{i, j-\frac{1}{2}, k}}{\Delta y} = J_z^{i, j, k} + \epsilon_0 \epsilon_r^{i, j, k} \frac{E_z^{i, j, k}(t_{n+1}) - E_z^{i, j, k}(t_n)}{\Delta t}
 $$
 
 , leading to the update equations for the E-fields
 
 $$
-E_x^{i, j, k}(t_{n+1}) = E_x^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \left( \frac{B_z^{i, j+\frac{1}{2}, k} - B_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{B_y^{i, j, k+\frac{1}{2}} - B_y^{i, j, k-\frac{1}{2}}}{\Delta z} \right) - J_x^{i, j, k} \right)
+E_x^{i, j, k}(t_{n+1}) = E_x^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0 \epsilon_r^{i, j, k}} \left( \frac{H_z^{i, j+\frac{1}{2}, k} - H_z^{i, j-\frac{1}{2}, k}}{\Delta y} - \frac{H_y^{i, j, k+\frac{1}{2}} - H_y^{i, j, k-\frac{1}{2}}}{\Delta z} - J_x^{i, j, k} \right)
 $$
 
 $$
-E_y^{i, j, k}(t_{n+1}) = E_y^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \left( \frac{B_x^{i, j, k+\frac{1}{2}} - B_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{B_z^{i+\frac{1}{2}, j, k} - B_z^{i-\frac{1}{2}, j, k}}{\Delta x} \right) - J_y^{i, j, k} \right)
+E_y^{i, j, k}(t_{n+1}) = E_y^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0 \epsilon_r^{i, j, k}} \left( \frac{H_x^{i, j, k+\frac{1}{2}} - H_x^{i, j, k-\frac{1}{2}}}{\Delta z} - \frac{H_z^{i+\frac{1}{2}, j, k} - H_z^{i-\frac{1}{2}, j, k}}{\Delta x} - J_y^{i, j, k} \right)
 $$
 
 $$
-E_z^{i, j, k}(t_{n+1}) = E_z^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \left( \frac{B_y^{i+\frac{1}{2}, j, k} - B_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{B_x^{i, j+\frac{1}{2}, k} - B_x^{i, j-\frac{1}{2}, k}}{\Delta y} \right) - J_z^{i, j, k} \right)
+E_z^{i, j, k}(t_{n+1}) = E_z^{i, j, k}(t_n) + \frac{\Delta t}{\epsilon_0 \epsilon_r^{i, j, k}} \left(\frac{H_y^{i+\frac{1}{2}, j, k} - H_y^{i-\frac{1}{2}, j, k}}{\Delta x} - \frac{H_x^{i, j+\frac{1}{2}, k} - H_x^{i, j-\frac{1}{2}, k}}{\Delta y} - J_z^{i, j, k} \right)
 $$
 
 .
-
-### Leapfrog time stepping
-
-The update equations above are written with both fields at $t_n$ and $t_{n+1}$ to keep the notation simple. Taken literally, that would be the forward (explicit) Euler method: every update only uses values from the old time step. For a wave equation, forward Euler is unstable for any step size - the field amplitude grows a little in every step.
-
-The Yee scheme therefore staggers the fields in time in the same way as in space. The E-fields are known at the integer time steps $t_n = n \Delta t$, the B-fields at the half steps $t_{n+\frac{1}{2}} = (n+\frac{1}{2}) \Delta t$. Each field then "jumps over" the other one, which is why the scheme is called leapfrog:
-
-$$
-B^{n+\frac{1}{2}} = B^{n-\frac{1}{2}} - \Delta t \left( \nabla \times E^{n} \right)
-$$
-
-$$
-E^{n+1} = E^{n} + \frac{\Delta t}{\epsilon_0} \left( \frac{1}{\mu_0} \nabla \times B^{n+\frac{1}{2}} - J^{n+\frac{1}{2}} \right)
-$$
-
-. The curl on the right-hand side always sits exactly in the middle of the interval it advances the other field across. The time difference is therefore a central difference, second-order accurate like the spatial differences, instead of the first-order forward difference it looks like above. The update equations derived above stay exactly the same; only their time labels change: read $B(t_n)$ and $B(t_{n+1})$ as $B^{n-\frac{1}{2}}$ and $B^{n+\frac{1}{2}}$, and the curl terms as being evaluated at the time in between.
-
-In `main.py` this staggering follows from the order of the updates inside the time loop: `update_Ex/Ey/Ez` use the B-fields from the end of the previous pass, then `update_Bx/By/Bz` use the freshly updated E-fields. Since each field only depends on the other one, the arrays can be overwritten in place, and the order of the x, y and z components within one field does not matter. After pass $n$ of the loop, the E arrays hold $E^{n}$ and the B arrays hold $B^{n+\frac{1}{2}}$ - B is always half a step ahead of E.
-
-Three consequences of the leapfrog scheme:
-
-- **Stability limit.** The scheme is stable only if the time step is short compared with the time a wave needs to cross one cell (Courant-Friedrichs-Lewy condition). For a rectilinear grid, $c \Delta t \le 1 / \sqrt{1/\Delta x^2 + 1/\Delta y^2 + 1/\Delta z^2}$, which for cubic cells is a Courant number $S = c \Delta t / \Delta x \le 1/\sqrt{3} \approx 0.577$. Above that limit, errors grow exponentially. The default case runs at $S \approx 0.3$.
-- **E and B are half a step apart.** Exported fields, and anything combining both (energy density, the Poynting vector $E \times H$, port power), have to account for that, for example by averaging B in time: $B^{n} \approx \frac{1}{2} \left( B^{n-\frac{1}{2}} + B^{n+\frac{1}{2}} \right)$.
-- **Sources belong to the half step.** The current density $J$ enters the E-update, so it is centred at $t_{n+\frac{1}{2}}$; a source signal evaluated at $(n+\frac{1}{2}) \Delta t$ keeps it consistent with the scheme.
-
-The discretization and structure of the grid becomes important for the implementation, so that step is next.
-
 ## Yee grid and implementation
 
-The Yee grid proposed in 1966 is based on a rectilinear (in this case even more simplified - cubic) grid. The E-fields are contained in the edges of the cubes, with each E-field component fixed to the edge in its corresponding directions. The B-fields are fixed on the centers of the cell faces and are perpendicular to the cell face. 
+The Yee grid proposed in 1966 is based on a rectilinear (in this case even more simplified - cubic) grid. The E-fields are contained in the edges of the cubes, with each E-field component fixed to the edge in its corresponding directions. The H-fields are fixed on the centers of the cell faces and are perpendicular to the cell face. 
 
 The index notation for the coordinates of the values - $i$, $j$ and $k$ for the x-, y- and z-directions is discussed more closely in the following to avoid confusion with the half-index nature of the staggered grid.
 
-The indices in each direction starts at 0. The indices should be thought of as indexing the cell centers, not the field values. The field values are anchored to the cells, but always shifted by half of the cell-size in one (B-fields) or two (E-fields) of the three cardinal directions.
+The indices in each direction starts at 0. The indices should be thought of as indexing the cell centers, not the field values. The field values are anchored to the cells, but always shifted by half of the cell-size in one (H-fields) or two (E-fields) of the three cardinal directions.
 
 $E_x^{0, 0, 0}$ is shifted half a cell size in negative y-direction and half a cell-size in negative z-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $E_x$ to:
 
 $$
-E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}(t_{n+1}) = E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}(t_n) + \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_z^{i, j, k-\frac{1}{2}} - B_z^{i, j-1, k-\frac{1}{2}}}{\Delta y} - \frac{B_y^{i, j-\frac{1}{2}, k} - B_y^{i, j-\frac{1}{2}, k-1}}{\Delta z} \right) - \frac{\Delta t}{\epsilon_0}J_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}
+E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}(t_{n+1}) = E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}(t_n) + \frac{\Delta t}{\epsilon_0 \epsilon_r^{i, j, k}} \left( \frac{H_z^{i, j, k-\frac{1}{2}} - H_z^{i, j-1, k-\frac{1}{2}}}{\Delta y} - \frac{H_y^{i, j-\frac{1}{2}, k} - H_y^{i, j-\frac{1}{2}, k-1}}{\Delta z} - J_x^{i, j-\frac{1}{2}, k-\frac{1}{2}} \right)
 $$
 
 .
@@ -202,7 +175,7 @@ $$
 $E_y^{0, 0, 0}$ is shifted half a cell size in negative x-direction and half a cell-size in negative z-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $E_y$ to:
 
 $$
-E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}(t_{n+1}) = E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}(t_n) + \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_x^{i-\frac{1}{2}, j, k} - B_x^{i-\frac{1}{2}, j, k-1}}{\Delta z} - \frac{B_z^{i, j, k-\frac{1}{2}} - B_z^{i-1, j, k-\frac{1}{2}}}{\Delta x} \right) - \frac{\Delta t}{\epsilon_0} J_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}
+E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}(t_{n+1}) = E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}(t_n) + \frac{\Delta t}{\epsilon_0 \epsilon_r^{i, j, k}} \left( \frac{H_x^{i-\frac{1}{2}, j, k} - H_x^{i-\frac{1}{2}, j, k-1}}{\Delta z} - \frac{H_z^{i, j, k-\frac{1}{2}} - H_z^{i-1, j, k-\frac{1}{2}}}{\Delta x} - J_y^{i-\frac{1}{2}, j, k-\frac{1}{2}} \right)
 $$
 
 .
@@ -210,37 +183,37 @@ $$
 $E_z^{0, 0, 0}$ is shifted half a cell size in negative x-direction and half a cell-size in negative y-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $E_z$ to:
 
 $$
-E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}(t_{n+1}) = E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}(t_n) +  \frac{\Delta t}{\epsilon_0 \mu_0} \left( \frac{B_y^{i, j-\frac{1}{2}, k} - B_y^{i-1, j-\frac{1}{2}, k}}{\Delta x} - \frac{B_x^{i-\frac{1}{2}, j, k} - B_x^{i-\frac{1}{2}, j-1, k}}{\Delta y} \right) - \frac{\Delta t}{\epsilon_0}J_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}
+E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}(t_{n+1}) = E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}(t_n) +  \frac{\Delta t}{\epsilon_0 \epsilon_r^{i, j, k}} \left( \frac{H_y^{i, j-\frac{1}{2}, k} - H_y^{i-1, j-\frac{1}{2}, k}}{\Delta x} - \frac{H_x^{i-\frac{1}{2}, j, k} - H_x^{i-\frac{1}{2}, j-1, k}}{\Delta y} - J_z^{i-\frac{1}{2}, j-\frac{1}{2}, k} \right)
 $$
 
 . Note in the adjusted equations, that the current J is defined at the edges parallel to its direction - at the same points as the electric fields in the same direction.
 
-$B_x^{0, 0, 0}$ is shifted half a cell size in negative x-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $B_x$ to:
+$H_x^{0, 0, 0}$ is shifted half a cell size in negative x-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update-equation for $H_x$ to:
 
 $$
-B_x^{i-\frac{1}{2}, j, k}(t_{n+1}) = B_x^{i-\frac{1}{2}, j, k}(t_n) - \Delta t \left( \frac{E_z^{i-\frac{1}{2}, j+\frac{1}{2}, k} - E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i-\frac{1}{2}, j, k+\frac{1}{2}} - E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}}{\Delta z} \right)
-$$
-
-.
-
-$B_y^{0, 0, 0}$ is shifted half a cell size in negative y-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update equation for $B_y$ to:
-
-$$
-B_y^{i, j-\frac{1}{2}, k}(t_{n+1}) = B_y^{i, j-\frac{1}{2}, k}(t_n) - \Delta t \left( \frac{E_x^{i, j-\frac{1}{2}, k+\frac{1}{2}} - E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j-\frac{1}{2}, k} - E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}}{\Delta x} \right)
+H_x^{i-\frac{1}{2}, j, k}(t_{n+1}) = H_x^{i-\frac{1}{2}, j, k}(t_n) - \frac{\Delta t}{\mu_0 \mu_r^{i, j, k}} \left( \frac{E_z^{i-\frac{1}{2}, j+\frac{1}{2}, k} - E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}}{\Delta y} - \frac{E_y^{i-\frac{1}{2}, j, k+\frac{1}{2}} - E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}}{\Delta z} \right)
 $$
 
 .
 
-$B_z^{0, 0, 0}$ is shifted half a cell size in negative z-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update equation for $B_z$ to:
+$H_y^{0, 0, 0}$ is shifted half a cell size in negative y-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update equation for $H_y$ to:
 
 $$
-B_z^{i, j, k-\frac{1}{2}}(t_{n+1}) = B_z^{i, j, k-\frac{1}{2}}(t_n) - \Delta t \left( \frac{E_y^{i+\frac{1}{2}, j, k-\frac{1}{2}} - E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k-\frac{1}{2}} - E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}}{\Delta y} \right)
+H_y^{i, j-\frac{1}{2}, k}(t_{n+1}) = H_y^{i, j-\frac{1}{2}, k}(t_n) - \frac{\Delta t}{\mu_0 \mu_r^{i, j, k}} \left( \frac{E_x^{i, j-\frac{1}{2}, k+\frac{1}{2}} - E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}}{\Delta z} - \frac{E_z^{i+\frac{1}{2}, j-\frac{1}{2}, k} - E_z^{i-\frac{1}{2}, j-\frac{1}{2}, k}}{\Delta x} \right)
+$$
+
+.
+
+$H_z^{0, 0, 0}$ is shifted half a cell size in negative z-direction compared to the center of the cell denoted by the indices $(0, 0, 0)$. This modifies the update equation for $H_z$ to:
+
+$$
+H_z^{i, j, k-\frac{1}{2}}(t_{n+1}) = H_z^{i, j, k-\frac{1}{2}}(t_n) - \frac{\Delta t}{\mu_0 \mu_r^{i, j, k}} \left( \frac{E_y^{i+\frac{1}{2}, j, k-\frac{1}{2}} - E_y^{i-\frac{1}{2}, j, k-\frac{1}{2}}}{\Delta x} - \frac{E_x^{i, j+\frac{1}{2}, k-\frac{1}{2}} - E_x^{i, j-\frac{1}{2}, k-\frac{1}{2}}}{\Delta y} \right)
 $$
 
 .
 At this point the Yee-grid seems very convenient, as the values in the equations above are directly accessible without averaging values over multiple cells etc. They can be directly calculated from values in the stored arrays.
 
-Note though, that the E-fields can only be evaluated for the inner edges. They would need B-field values outside of the simulated domain. The B-field values can however be evaluated in all cells.
+Note though, that the E-fields can only be evaluated for the inner edges. They would need H-field values outside of the simulated domain. The B-field values can however be evaluated in all cells.
 
 For the dimension of the field arrays, this means that the size has to be the following for a volume with $n_x$ cells in x-direction, $n_y$ cells in y-direction and $n_z$ cells in z-direction:
 
@@ -252,11 +225,11 @@ $E_z[n_x+1, n_y+1, n_z]$
 
 and
 
-$B_x[n_x+1, n_y, n_z]$
+$H_x[n_x+1, n_y, n_z]$
 
-$B_y[n_x, n_y+1, n_z]$
+$H_y[n_x, n_y+1, n_z]$
 
-$B_z[n_x, n_y, n_z+1]$
+$H_z[n_x, n_y, n_z+1]$
 
 . In Python, these arrays are implemented in six different numpy-arrays. The update functions derived above can then be implemented as for-loops iterating over all cell indices. The update-functions for the electric and magnetic fields are split into the three cardinal directions as the index is one more than the cell-domain for one or two directions depending on which field and which direction is in question.
 
@@ -269,8 +242,7 @@ for i in range(n_x + 1):
 		for k in range(n_z):
 			# NOTE: values at position (i-1/2)*dx, j*dy, k*dz are evaluated;
 			# calculation is shifted half an index in negative x-direction!
-			B_x_new = B_x[i, j, k] - dt*((E_z[i, j+1, k] - E_z[i, j, k])/dy - (E_y[i, j, k+1] - E_y[i, j, k])/dz)
-			B_x[i, j, k] = B_x_new
+			H_x[i, j, k] -= (dt/(mu0*mu_r[i, j, k]))*((E_z[i, j+1, k] - E_z[i, j, k])/dy - (E_y[i, j, k+1] - E_y[i, j, k])/dz)
 ```
 
 . For the $B_y$ field it becomes:
@@ -282,8 +254,7 @@ for i in range(n_x):
 		for k in range(n_z):
 			# NOTE: values at position i*dx, (j-1/2)*dy, k*dz are evaluated;
 			# calculation is shifted half an index in negative y-direction!
-			B_y_new = B_y[i, j, k] - dt*((E_x[i, j, k+1] - E_x[i, j, k])/dz - (E_z[i+1, j, k] - E_z[i, j, k])/dx)
-			B_y[i, j, k] = B_y_new
+			H_y[i, j, k] -= (dt/(mu0*mu_r[i, j, k]))*((E_x[i, j, k+1] - E_x[i, j, k])/dz - (E_z[i+1, j, k] - E_z[i, j, k])/dx)
 ```
 
 . And finally, for the $B_z$ field it becomes:
@@ -295,8 +266,7 @@ for i in range(n_x):
 		for k in range(n_z+1):
 			# NOTE: values at position i*dx, j*dy, (k-1/2)*dz are evaluated;
 			# calculation is shifted half an index in negative z-direction!
-			B_z_new = B_z[i, j, k] - dt*((E_y[i+1, j, k] - E_y[i, j, k])/dx - (E_x[i, j+1, k] - E_x[i, j, k])/dy)
-			B_z[i, j, k] = B_z_new
+			H_z[i, j, k] -= (dt/(mu0*mu_r[i, j, k]))*((E_y[i+1, j, k] - E_y[i, j, k])/dx - (E_x[i, j+1, k] - E_x[i, j, k])/dy)
 ```
 
 . The same is done for the electric fields.
@@ -309,8 +279,7 @@ for i in range(n_x):
 		for k in range(1, n_z):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative y- and z-dir!
-			E_x_new = E_x[i, j, k] + (dt/(mu0*eps0))*((B_z[i, j, k] - B_z[i, j-1, k])/dy - (B_y[i, j, k] - B_y[i, j, k-1])/dz) - (dt/eps0)*J_x[i, j, k]
-			E_x[i, j, k] = E_x_new
+			E_x[i, j, k] += (dt/(eps0*eps_r[i, j, k]))*((H_z[i, j, k] - H_z[i, j-1, k])/dy - (H_y[i, j, k] - H_y[i, j, k-1])/dz - J_x[i, j, k])
 ```
 
 .The update equation for the $E_y$ field is:
@@ -322,8 +291,7 @@ for i in range(1, n_x):
 		for k in range(1, n_z):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative x- and z-dir!
-			E_y_new = E_y[i, j, k] + (dt/(mu0*eps0))*((B_x[i, j, k] - B_x[i, j, k-1])/dz - (B_z[i, j, k] - B_z[i-1, j, k])/dx) - (dt/eps0)*J_y[i, j, k]
-			E_y[i, j, k] = E_y_new
+			E_y[i, j, k] += (dt/(eps0*eps_r[i, j, k]))*((H_x[i, j, k] - H_x[i, j, k-1])/dz - (H_z[i, j, k] - H_z[i-1, j, k])/dx - J_y[i, j, k])
 ```
 
 . And finally, the update equation for the $E_z$ field is:
@@ -335,8 +303,7 @@ for i in range(1, n_x):
 		for k in range(n_z):
 			# NOTE: Only the inner edges can be evaluated!
 			# Calculation is shifted half an index in negative x- and y-dir!
-			E_z_new = E_z[i, j, k] + (dt/(mu0*eps0))*((B_y[i, j, k] - B_y[i-1, j, k])/dx - (B_x[i, j, k] - B_x[i, j-1, k])/dy) - (dt/eps0)*J_z[i, j, k]
-			E_z[i, j, k] = E_z_new
+			E_z[i, j, k] += (dt/(eps0*eps_r[i, j, k]))*((H_y[i, j, k] - H_y[i-1, j, k])/dx - (H_x[i, j, k] - H_x[i, j-1, k])/dy - J_z[i, j, k])
 ```
 
 .
